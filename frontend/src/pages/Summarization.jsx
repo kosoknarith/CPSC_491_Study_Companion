@@ -23,7 +23,7 @@ function SummarizationContent() {
   // SCRUM-231: Summary persistence state
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [isSaved, setIsSaved] = useState(false);
+  const savedRef = useRef(false);
 
 
 
@@ -51,7 +51,7 @@ function SummarizationContent() {
         });
 
         setSummary("");
-        setIsSaved(false);
+        savedRef.current = false;
         setSaveError("");
         setValidationError("");
         setRequestError("");
@@ -88,7 +88,7 @@ function SummarizationContent() {
     setValidationError("");
     setRequestError("");
     setSummary("");
-    setIsSaved(false);
+    savedRef.current = false;
     setSaveError("");
     setIsLoading(true);
 
@@ -142,7 +142,7 @@ function SummarizationContent() {
 
   // SCRUM-231: Save generated summary to Supabase
  const handleSaveSummary = async (summaryToSave = summary,sourceToSave = studyMaterial) => {
-  if (!summaryToSave?.trim() || savingRef.current || isSaved) {
+  if (!summaryToSave?.trim() || savingRef.current || savedRef.current) {
     return;
   }
   savingRef.current = true;
@@ -170,7 +170,7 @@ function SummarizationContent() {
         );
       }
 
-      setIsSaved(true);
+      savedRef.current = true;
       setHistoryRefreshKey((value) => value + 1);
     } catch (error) {
       console.error("Summary save failed:", error);
@@ -222,7 +222,7 @@ function SummarizationContent() {
 
             // Clear the previous summary when notes change.
             setSummary("");
-            setIsSaved(false);
+            savedRef.current = false;
             setSaveError("");
             setValidationError("");
             setRequestError("");

@@ -290,4 +290,135 @@ describe("SCRUM-273 Summarization Smoke Tests", () => {
     ).toHaveLength(1);
   });
 
+
+  // SCRUM-255: BUG-01 regression test.
+  it("automatically saves consecutive summaries without editing notes", async () => {
+    const notes =
+      "Binary search repeatedly divides a sorted array in half.";
+
+    const firstSummary =
+      "Binary search efficiently searches sorted arrays.";
+
+    const secondSummary =
+      "Binary search reduces the search interval by half.";
+
+    let generationCount = 0;
+
+    const fetchMock = vi.fn(async (url, options) => {
+      if (url === "/api/summaries" && options?.method === "POST") {
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({
+            id: `saved-summary-${generationCount}`,
+            message: "Summary saved successfully.",
+          }),
+        };
+      }
+
+      if (url === "/api/summaries") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ summaries: [] }),
+        };
+      }
+
+      if (url === "/api/ai/summarize" && options?.method === "POST") {
+        generationCount += 1;
+
+        const generatedSummary =
+          generationCount === 1 ? firstSummary : secondSummary;
+
+        return {
+          ok: true,
+          status: 200,
+          headers: {
+            get: () => "application/json",
+          },
+          json: async () => ({
+            summary: generatedSummary,
+          }),
+        };
+      }
+
+      throw new Error(`Unexpected request: ${url}`);
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <MemoryRouter>
+        <Summarization />
+      </MemoryRouter>
+    );
+
+    await screen.findByText("No saved summaries yet.");
+
+    const textarea = screen.getByPlaceholderText(
+      "Paste your notes or study material here..."
+    );
+
+    fireEvent.change(textarea, {
+      target: { value: notes },
+    });
+
+    const generateButton = screen.getByRole("button", {
+      name: "Generate Summary",
+    });
+
+    const getSaveRequests = () =>
+      fetchMock.mock.calls.filter(
+        ([url, options]) =>
+          url === "/api/summaries" &&
+          options?.method === "POST"
+      );
+
+    // First generation.
+    fireEvent.click(generateButton);
+
+    expect(
+      await screen.findByText(firstSummary)
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(generateButton).toBeEnabled();
+    });
+
+    expect(getSaveRequests()).toHaveLength(1);
+
+    // Second generation without changing notes.
+    expect(textarea).toHaveValue(notes);
+
+    fireEvent.click(generateButton);
+
+    expect(
+      await screen.findByText(secondSummary)
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(generateButton).toBeEnabled();
+    });
+
+    expect(generationCount).toBe(2);
+
+    // Both generated summaries must be saved.
+    expect(getSaveRequests()).toHaveLength(2);
+
+    expect(
+      getSaveRequests().map(([, options]) =>
+        JSON.parse(options.body)
+      )
+    ).toEqual([
+      {
+        sourceText: notes,
+        summary: firstSummary,
+      },
+      {
+        sourceText: notes,
+        summary: secondSummary,
+      },
+    ]);
+  });
+
 });
