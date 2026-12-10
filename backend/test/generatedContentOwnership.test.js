@@ -244,6 +244,9 @@ describe("SCRUM-256: Generated content ownership", () => {
 
     expect(response.status).toBe(201);
 
+    expect(response.headers["cache-control"])
+      .toBe("no-store");
+
     expect(userClientMock)
       .toHaveBeenCalledWith(USER_A.token);
 
@@ -267,6 +270,9 @@ describe("SCRUM-256: Generated content ownership", () => {
       .send(SUMMARY_PAYLOAD);
 
     expect(response.status).toBe(201);
+
+    expect(response.headers["cache-control"])
+      .toBe("no-store");
 
     expect(userClientMock)
       .toHaveBeenCalledWith(USER_B.token);
@@ -345,6 +351,9 @@ describe("SCRUM-256: Generated content ownership", () => {
         );
 
       expect(response.status).toBe(200);
+
+      expect(response.headers["cache-control"])
+        .toBe("no-store");
 
       expect(userClientMock)
         .toHaveBeenCalledWith(owner.token);
