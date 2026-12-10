@@ -18,7 +18,11 @@ function getClient() {
   return client;
 }
 
-export async function generateClaudeResponse(prompt, maxTokens = 1000) {
+export async function generateClaudeResponse(
+  prompt,
+  maxTokens = 1000,
+  options = {}
+) {
   if (!prompt?.trim()) {
     throw new Error("A prompt is required.");
   }
@@ -57,7 +61,7 @@ Follow requested output formats exactly.
         content: prompt,
       },
     ],
-  });
+  }, options);
 
   return message.content
     .filter((block) => block.type === "text")
