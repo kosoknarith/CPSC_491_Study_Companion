@@ -36,3 +36,11 @@ export async function changePassword(currentPassword, newPassword, confirmPasswo
     body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
   }));
 }
+
+export async function changeEmail(email, currentPassword) {
+  return parse(await fetch("/api/account/email", {
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, currentPassword }),
+  }));
+}
