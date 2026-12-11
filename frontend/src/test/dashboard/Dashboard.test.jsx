@@ -48,7 +48,7 @@ describe("Dashboard", () => {
     ["Summarization", "/summarization"],
     ["Visual Generator", "/visual-generator"],
     ["Assignment Tracker", "/assignments"],
-    ["Textbook Hub", "/textbooks"],
+    ["Document Hub", "/textbooks"],
   ])("links %s to %s", (tool, path) => {
     renderDashboard();
 

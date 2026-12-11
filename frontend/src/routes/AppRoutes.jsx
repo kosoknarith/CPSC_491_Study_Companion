@@ -228,7 +228,7 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <>
-                <title>Textbook Hub | AI Study Companion</title>
+                <title>Document Hub | AI Study Companion</title>
                 <TextbookHub />
               </>
             </ProtectedRoute>

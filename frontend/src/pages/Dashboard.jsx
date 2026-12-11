@@ -30,7 +30,7 @@ const studyTools = [
     to: "/assignments",
   },
   {
-    title: "Textbook Hub",
+    title: "Document Hub",
     description: "Access the study documents and textbook resources available to you.",
     to: "/textbooks",
   },
