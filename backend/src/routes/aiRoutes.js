@@ -6,8 +6,12 @@ import { requireAuth } from "../middleware/requireAuth.js";
 import { createUserSupabaseClient } from "../config/supabase.js";
 import { getDateInTimeZone } from "../utils/dateUtils.js"
 import { MAX_WORK_PLAN_SESSIONS } from "../utils/workPlanConstants.js"
+import { createVisualRouter } from "./visualRoutes.js";
 
 const router = Router();
+
+// SCRUM-249: Visual Generation API
+router.use("/visual", createVisualRouter());
 
 const MAX_FLASHCARD_TEXT_LENGTH = 20000;
 

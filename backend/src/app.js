@@ -4,6 +4,7 @@ import multer from "multer";
 import cookieParser from "cookie-parser";
 import path from "node:path";
 import { DocumentContentService } from "./documentContentService.js";
+import savedVisualRoutes from "./routes/savedVisualRoutes.js";
 
 import {
   chunkDocumentText,
@@ -146,6 +147,11 @@ export function createApp({
     summaryRoutes
   );
 
+  // SCRUM-249: Visual persistence routes.
+  app.use(
+    "/api/visuals",
+    savedVisualRoutes
+  );
 
   // ========================================
   // CREATE TOPIC (FLASH-TEST-1)

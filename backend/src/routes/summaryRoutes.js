@@ -42,6 +42,8 @@ router.post("/", requireAuth, async (req, res, next) => {
       });
     }
 
+    res.set("Cache-Control", "no-store");
+
     return res.status(201).json({
       id: data.id,
       createdAt: data.created_at,
@@ -77,6 +79,8 @@ router.get("/", requireAuth, async (req, res, next) => {
         error: "Unable to retrieve summaries.",
       });
     }
+
+    res.set("Cache-Control", "no-store");
 
     return res.status(200).json({
       summaries: (data ?? []).map((row) => ({
