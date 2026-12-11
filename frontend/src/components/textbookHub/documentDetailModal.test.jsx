@@ -324,3 +324,123 @@ describe(
     );
   }
 );
+
+describe("SCRUM-238: Document management reliability", () => {
+  function renderManagedModal(overrides = {}) {
+    const props = {
+      document: READY_DOCUMENT,
+      categories: CATEGORIES,
+      onSave: vi.fn(),
+      onDelete: vi.fn(),
+      onClose: vi.fn(),
+      ...overrides,
+    };
+
+    render(
+      <MemoryRouter>
+        <DocumentDetailModal {...props} />
+      </MemoryRouter>
+    );
+
+    return props;
+  }
+
+  it("submits updated document metadata", async () => {
+    const user = userEvent.setup();
+
+    const onSave = vi.fn().mockResolvedValue({
+      success: true,
+    });
+
+    const { onClose } = renderManagedModal({ onSave });
+
+    const nameInput = screen.getByLabelText("Name");
+    const courseInput = screen.getByLabelText("Course");
+
+    await user.clear(nameInput);
+    await user.type(nameInput, "review-notes.txt");
+
+    await user.selectOptions(
+      screen.getByLabelText("Category"),
+      "Study Guide"
+    );
+
+    await user.clear(courseInput);
+    await user.type(courseInput, "CPSC 323");
+
+    await user.click(
+      screen.getByRole("button", { name: "Save", exact: true })
+    );
+
+    expect(onSave).toHaveBeenCalledWith(
+      READY_DOCUMENT.id,
+      {
+        name: "review-notes.txt",
+        category: "Study Guide",
+        course: "CPSC 323",
+      }
+    );
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the modal open after a failed save and allows retry", async () => {
+    const user = userEvent.setup();
+
+    const onSave = vi.fn()
+      .mockResolvedValueOnce({
+        success: false,
+        error: "Unable to save document.",
+      })
+      .mockResolvedValueOnce({
+        success: true,
+      });
+
+    const { onClose } = renderManagedModal({ onSave });
+
+    const saveButton = screen.getByRole("button", {
+      name: "Save",
+      exact: true,
+    });
+
+    await user.click(saveButton);
+
+    expect(
+      await screen.findByRole("alert")
+    ).toHaveTextContent("Unable to save document.");
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(saveButton).toBeEnabled();
+
+    await user.click(saveButton);
+
+    expect(onSave).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("does not delete a document when confirmation is cancelled", async () => {
+    const user = userEvent.setup();
+
+    const { onDelete, onClose } = renderManagedModal();
+
+    const confirmMock = vi
+      .spyOn(window, "confirm")
+      .mockReturnValue(false);
+
+    try {
+      await user.click(
+        screen.getByRole("button", {
+          name: "Delete",
+          exact: true,
+        })
+      );
+
+      expect(confirmMock).toHaveBeenCalledTimes(1);
+      expect(onDelete).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      confirmMock.mockRestore();
+    }
+  });
+});

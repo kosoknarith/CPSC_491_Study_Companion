@@ -453,7 +453,7 @@ function TextbookHub() {
           </p>
 
           <h2>
-            Textbook Hub
+            Document Hub
           </h2>
 
           <p className="hub-intro">

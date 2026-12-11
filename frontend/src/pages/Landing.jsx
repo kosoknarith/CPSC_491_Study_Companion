@@ -4,7 +4,7 @@ import "./Landing.css";
 
 const studyTools = [
   "Flashcards", "Quiz Generator", "Summarization",
-  "Visual Generator", "Assignment Tracker", "Textbook Hub",
+  "Visual Generator", "Assignment Tracker", "Document Hub",
 ];
 
 const features = [
@@ -16,7 +16,7 @@ const features = [
   {
     number: "02", title: "Stay on top of coursework",
     description: "Keep assignments and deadlines organized alongside your study resources.",
-    tools: "Assignment Tracker · Textbook Hub",
+    tools: "Assignment Tracker · Document Hub",
   },
   {
     number: "03", title: "See ideas differently",
