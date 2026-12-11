@@ -6,6 +6,7 @@ import {
   removeAvatar,
   updatePreferences,
   changePassword,
+  changeEmail,
 } from "../../api/account";
 import { useTheme } from "../../theme/themeContext";
 import { settingsItems } from "./settingsItems";
@@ -32,6 +33,8 @@ export function ProfileSettings() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
   const fileRef = useRef(null);
   const name = user?.displayName || "Your profile";
   const editableName = draftName ?? (user?.displayName || "");
@@ -51,6 +54,12 @@ export function ProfileSettings() {
     if (!editableName.trim() || editableName.trim().length > 80 || busy) return;
     await run(() => updateAccount(editableName.trim()), "Display name updated.");
     setDraftName(null);
+  };
+  const submitEmailChange = async event => {
+    event.preventDefault();
+    if (busy) return;
+    await run(() => changeEmail(newEmail, emailPassword), "Verification link sent. Your current email stays active until you verify the new address.");
+    setNewEmail(""); setEmailPassword("");
   };
   const chooseFile = event => {
     const file = event.target.files?.[0];
@@ -82,6 +91,16 @@ export function ProfileSettings() {
           <button type="submit" disabled={loading || error || busy || !editableName.trim() || editableName.trim().length > 80 || editableName.trim() === (user?.displayName || "")}>{busy ? "Saving…" : "Save"}</button></div>
       </form>
       <Item title="Email address" value={loading ? "Loading…" : error ? "Unavailable" : email} />
+      <Item title="Email verification" value={loading ? "Loading…" : error ? "Unavailable" : user?.emailVerified ? "Verified" : "Verification pending"} />
+      {user?.pendingEmail && <p role="status">Email change pending for {user.pendingEmail}. Your current email remains active until verification.</p>}
+      <form className="settings-name-form" onSubmit={submitEmailChange}>
+        <h3>Change email</h3>
+        <label htmlFor="account-new-email">New email address</label>
+        <input id="account-new-email" type="email" autoComplete="email" value={newEmail} onChange={event => setNewEmail(event.target.value)} disabled={loading || error || busy} required />
+        <label htmlFor="account-email-password">Current password</label>
+        <input id="account-email-password" type="password" autoComplete="current-password" value={emailPassword} onChange={event => setEmailPassword(event.target.value)} disabled={loading || error || busy} required />
+        <button type="submit" disabled={loading || error || busy || !newEmail.trim() || !emailPassword}>{busy ? "Sending…" : "Request email change"}</button>
+      </form>
       <Item title="Member since" value={loading ? "Loading…" : error ? "Unavailable" : createdAt} />
     </Group>
     {actionError && <p className="settings-feedback settings-feedback-error" role="alert">{actionError}</p>}
