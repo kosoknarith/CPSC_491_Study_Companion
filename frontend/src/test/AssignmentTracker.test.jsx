@@ -1498,4 +1498,83 @@ it("persists the assignment deletion after reloading", async () => {
         // Restore the original confirmation dialog
         confirmSpy.mockRestore();
     }
+    
+}); // Close the previous deletion test.
+
+it("edits an assignment using the authenticated PUT endpoint", async () => {
+    const assignment = {
+        id: "edit-1",
+        title: "Original",
+        course: "CPSC491",
+        duedate: "2026-12-17T12:00:00",
+        priority: "High",
+        status: "Upcoming",
+        estimated_time: 2,
+        notes: "Original notes",
+    };
+
+    const mockFetch = vi
+        .fn()
+        .mockResolvedValueOnce({
+            ok: true,
+            json: async () => [assignment],
+        })
+        .mockResolvedValueOnce({
+            ok: true,
+            json: async () => ({
+                ...assignment,
+                title: "Revised",
+            }),
+        });
+
+    vi.stubGlobal("fetch", mockFetch);
+
+    render(<AssignmentTracker />);
+
+    // Click the Edit button.
+    fireEvent.click(
+        await screen.findByRole("button", {
+            name: "Edit Original",
+        })
+    );
+
+    // Verify the existing assignment populates the form.
+    expect(screen.getByLabelText("Title").value).toBe("Original");
+
+    // Modify the assignment title.
+    fireEvent.change(screen.getByLabelText("Title"), {
+        target: {
+            value: "Revised",
+        },
+    });
+
+    // Save the updated assignment.
+    fireEvent.click(
+        screen.getByRole("button", {
+            name: "Save Changes",
+        })
+    );
+
+    // Verify the updated assignment appears.
+    await screen.findByRole("heading", {
+        name: "Revised",
+    });
+
+    // Verify the authenticated PUT request.
+    expect(mockFetch).toHaveBeenCalledWith(
+        "http://localhost:3001/api/assignments/edit-1",
+        expect.objectContaining({
+            method: "PUT",
+            credentials: "include",
+        })
+    );
+
+    // Verify the updated title was sent to the backend.
+    const updateRequest = mockFetch.mock.calls.find(
+        ([, options]) => options?.method === "PUT"
+    );
+
+    expect(updateRequest).toBeDefined();
+
+    expect(JSON.parse(updateRequest[1].body).title).toBe("Revised");
 });

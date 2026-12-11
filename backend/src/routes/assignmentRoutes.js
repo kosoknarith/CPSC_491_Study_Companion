@@ -275,7 +275,7 @@ router.put('/:id', requireAuth, validateAssignmentInput, async (req, res) => {
         }
 
         if (updates.estimated_time !== undefined) {
-            updates.estimated_time = `${Number(updates.estimated_time)}`;
+            updates.estimated_time = `${Number(updates.estimated_time)} hours`;
         }
 
         updates.updated_at = new Date().toISOString();
