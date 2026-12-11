@@ -48,6 +48,9 @@ async function serialize(user, accessToken) {
   return {
     id: user.id,
     email: user.email,
+    emailVerified: Boolean(user.email_confirmed_at || user.confirmed_at),
+    emailVerifiedAt: user.email_confirmed_at || user.confirmed_at || null,
+    pendingEmail: user.new_email || null,
     displayName: user.user_metadata?.display_name || "",
     createdAt: user.created_at,
     avatarUrl,
@@ -120,6 +123,48 @@ router.patch("/password", requireAuth, async (req, res) => {
 router.use(requireAuth);
 router.get("/", async (req, res, next) => {
   try { res.json({ user: await serialize(req.user, req.accessToken) }); } catch (error) { next(error); }
+});
+
+// Email changes require the authenticated user's current password. Supabase
+// sends the confirmation message and keeps the existing email active until
+// its configured confirmation flow completes.
+router.post("/email", async (req, res) => {
+  const { email: requestedEmail, currentPassword } = req.body ?? {};
+  if (typeof requestedEmail !== "string" || !requestedEmail.trim()) {
+    return res.status(400).json({ error: "Enter a new email address." });
+  }
+  const email = requestedEmail.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: "Enter a valid email address." });
+  }
+  if (email === String(req.user.email || "").toLowerCase()) {
+    return res.status(400).json({ error: "Enter an email address different from your current one." });
+  }
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    return res.status(400).json({ error: "Enter your current password to confirm this change." });
+  }
+  try {
+    const verifier = createSupabaseClient();
+    const { data, error } = await verifier.auth.signInWithPassword({ email: req.user.email, password: currentPassword });
+    if (error || data?.user?.id !== req.user.id) {
+      return res.status(Number(error?.status) === 429 ? 429 : 400).json({ error: Number(error?.status) === 429 ? "Too many attempts. Try again later." : "Current password is incorrect." });
+    }
+    const response = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${req.accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, current_password: currentPassword }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 429) return res.status(429).json({ error: "Too many requests. Try again later." });
+      if ([400, 422].includes(response.status) && /already|exists|registered/i.test(`${result.msg || ""} ${result.message || ""} ${result.code || ""}`)) return res.status(409).json({ error: "That email address is already in use." });
+      if (response.status === 401 || response.status === 403) return res.status(401).json({ error: "Session expired. Please sign in again." });
+      return res.status(502).json({ error: "Unable to request an email change. Please try again." });
+    }
+    return res.json({ message: "Check your new email for a verification link. Your current email remains active until verification is complete.", pendingEmail: result.new_email || email });
+  } catch {
+    return res.status(502).json({ error: "Unable to request an email change. Please try again." });
+  }
 });
 
 // Reuse the existing account endpoint for both profile-name and theme updates.

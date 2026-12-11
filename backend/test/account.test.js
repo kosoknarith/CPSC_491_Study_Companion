@@ -39,7 +39,7 @@ describe("SCRUM-280 account routes", () => {
   it("returns only the signed-in user's public profile", async () => {
     const res = await request(app).get("/api/account");
     expect(res.status).toBe(200);
-    expect(res.body.user).toEqual({ id: "user-a", email: "student@example.com", displayName: "Study User", createdAt: "2026-11-01T00:00:00Z", avatarUrl: null, preferences: { theme: "system" } });
+    expect(res.body.user).toEqual({ id: "user-a", email: "student@example.com", emailVerified: false, emailVerifiedAt: null, pendingEmail: null, displayName: "Study User", createdAt: "2026-11-01T00:00:00Z", avatarUrl: null, preferences: { theme: "system" } });
   });
   it("rejects anonymous access", async () => {
     expect((await request(app).get("/api/account").set("x-test-anonymous", "1")).status).toBe(401);
