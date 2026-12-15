@@ -106,7 +106,6 @@
 .delete-button:hover {
     background-color: rgb(136, 49, 49);
     color: rgb(0, 0, 0);
-
 }
 
 .form-grid {
@@ -123,7 +122,7 @@
 }
 
 .form-group input,
-.form-group select, 
+.form-group select,
 .form-group textarea {
     width: 100%;
     padding: 10px;
@@ -133,7 +132,6 @@
     font-size: 16px;
     background-color: var(--color-accent-soft);
     color: var(--color-text-muted);
-
 }
 
 .form-group textarea {
@@ -159,7 +157,7 @@
     opacity: 0.85;
 }
 
-.generate-plan-button:disabled{
+.generate-plan-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -167,7 +165,6 @@
 .ai-generated-label {
     font-weight: bold;
     color: #7655a8;
-    
 }
 
 .work-plan-preview {
@@ -204,8 +201,9 @@
     background-color: var(--color-accent-border);
     color: white;
     font-weight: bold;
-    cursor: pointer;   
+    cursor: pointer;
 }
+
 .save-plan-button {
     margin-top: 12px;
     padding: 10px 16px;
@@ -268,6 +266,22 @@
     grid-template-columns: 2fr 1.5fr;
     gap: 50px;
     align-items: start;
+}
+
+/* Assignment Edit Button */
+
+.edit-assignment-button {
+    padding: 6px 12px;
+    border: 1px solid var(--color-accent);
+    background: transparent;
+    color: var(--color-text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit-assignment-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
